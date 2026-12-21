@@ -2,10 +2,10 @@
 
 This file tracks how far the project has come. Update it after every finished step.
 
-**Overall: about 55% done** (steps 1-4 of 6 done; next: step 5, download all 422 patients)
+**Overall: about 60% done** (steps 1-4 of 6 done, step 6 started; next: step 5, download the remaining 372 patients)
 
 ```
-[###########---------]  55%
+[############--------]  60%
 ```
 
 Last updated: 2026-12-21
@@ -21,7 +21,7 @@ Last updated: 2026-12-21
 | 3 | Download the first 50 patients from IDC to `D:\LIDC-IDRI` (4.5 GB, 9,082 DICOMs) and verify | ✅ Done | 2026-12-21 |
 | 4 | First real run on the 50 patients | ✅ Done | 2026-12-21 |
 | 5 | Download all 422 patients and train the full models | ⬜ Not started | |
-| 6 | Portfolio polish (README results, Grad-CAM figures, demo, write-up) | ⬜ Not started | |
+| 6 | Portfolio polish (README results, Grad-CAM figures, demo, write-up) | 🟡 In progress (1 of 4) | |
 
 ### Step 4 checklist
 
@@ -41,9 +41,9 @@ Last updated: 2026-12-21
 ### Step 6 checklist
 
 - [ ] Results and Grad-CAM pictures in the README
-- [ ] Demo polished (and optionally hosted)
+- [ ] Demo polished (and optionally hosted). A working local demo exists (`app.py`); polish waits for the full model
 - [ ] Short write-up of what worked, what didn't, and limitations
-- [ ] Code pushed to [github.com/mohtashimshahid/PulmoScan-AI](https://github.com/mohtashimshahid/PulmoScan-AI)
+- [x] Code pushed to [github.com/mohtashimshahid/PulmoScan-AI](https://github.com/mohtashimshahid/PulmoScan-AI) (public; code, configs and docs only: no data, patches, reports or weights)
 
 ---
 
@@ -65,6 +65,7 @@ _Fill in as models are trained. "50-patient" numbers are only a sanity check: th
 
 Newest first. One line per thing done, plus anything learned or broken.
 
+- **2026-12-21** Pushed to GitHub (public): app + diameter baseline + protected download plan, then docs and this progress report (commits `7b6dbb0`, `f64ff7d`). Checked first that no data, patches, reports, weights, keys or large files were included.
 - **2026-12-21** Restored the 422-patient plan in `data/splits/` (re-running `splits.py` on the 50 patients had replaced `patients_needed.txt`). The 50-patient splits now live in `data/splits_50pt/` via `configs/pilot50.yaml`. `splits.py` now only writes `patients_needed.txt` before any patches exist, and refuses to overwrite the plan with a partial set. Pointed `runs/r18_50pt` at the new folder; its metrics are unchanged.
 - **2026-12-21** Added `app.py` (Gradio 6.34): pick a test nodule or upload a .npy patch, shows 3 views, probability, val-threshold decision and Grad-CAM, with a 'Not for clinical use' banner. Its predictions match `evaluate.py` exactly. Added gradio to requirements.txt.
 - **2026-12-21** Evaluated on the test set (11 nodules, 6 malignant; all 5 benign from one patient, LIDC-IDRI-0049). ResNet18 AUC 0.967 (CI 0.857-1.000); diameter alone AUC 1.000, because every benign nodule is <= 8.4 mm and every malignant one >= 9.7 mm. CNN scores track size closely (Spearman 0.89). Threshold picked on val (6 malignant) gave only 67% sensitivity on test for both. Grad-CAM is coarse (4x4) and often not on the nodule. Added `src/baseline_diameter.py`.
