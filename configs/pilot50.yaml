@@ -1,0 +1,11 @@
+# Pilot run on the first 50 downloaded patients (sanity check only; test set ~11 nodules).
+# Same settings as default.yaml, but its splits go to their OWN folder so they never mix
+# with the full plan in data/splits/ (patients_needed.txt = the 422 patients to download).
+#
+#   python -m src.splits --config configs/pilot50.yaml
+#   python -m src.train  --config configs/pilot50.yaml --run-name r18_50pt
+
+base: default.yaml
+
+paths:
+  splits_dir: data/splits_50pt

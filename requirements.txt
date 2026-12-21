@@ -8,3 +8,4 @@ torch>=2.1
 torchvision>=0.16
 pylidc==0.2.3
 pydicom>=2.4
+gradio>=6.0

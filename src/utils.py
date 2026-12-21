@@ -1,6 +1,7 @@
 """Small shared helpers: config loading, seeding, device selection, labelling."""
 import random
 import warnings
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -8,8 +9,22 @@ import yaml
 
 
 def load_config(path):
+    """Load a YAML config. If it has `base: other.yaml`, start from that file (path relative
+    to this one) and override only the keys given here, e.g. configs/pilot50.yaml."""
+    path = Path(path)
     with open(path) as f:
-        return yaml.safe_load(f)
+        cfg = yaml.safe_load(f)
+    base = cfg.pop("base", None)
+    if base is None:
+        return cfg
+    return _merge(load_config(path.parent / base), cfg)
+
+
+def _merge(base, override):
+    out = dict(base)
+    for key, value in override.items():
+        out[key] = _merge(out[key], value) if isinstance(value, dict) and isinstance(out.get(key), dict) else value
+    return out
 
 
 def set_seed(seed: int):
