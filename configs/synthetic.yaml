@@ -1,0 +1,42 @@
+# Smoke-test config: runs the whole pipeline on FAKE nodules in a few minutes on a CPU.
+# Use it to check your environment works before downloading LIDC-IDRI.
+# Results from this config mean nothing clinically.
+
+paths:
+  lidc_dicom_dir: null
+  patches_dir: data/synthetic/patches
+  metadata_csv: data/synthetic/metadata.csv
+  splits_dir: data/synthetic/splits
+  runs_dir: runs
+
+preprocess:
+  spacing_mm: 1.0
+  patch_size: 32
+  hu_min: -1000
+  hu_max: 400
+
+labels:
+  min_annotations: 3
+  benign_max: 2.0
+  malignant_min: 4.0
+
+split:
+  test_size: 0.15
+  val_size: 0.15
+  seed: 42
+
+train:
+  mode: "2.5d"
+  pretrained: false      # no internet needed for the smoke test
+  input_size: 64
+  epochs: 6
+  batch_size: 32
+  lr: 0.001
+  weight_decay: 0.0001
+  patience: 4
+  num_workers: 0
+  seed: 42
+
+eval:
+  target_sensitivity: 0.90
+  bootstrap_rounds: 300

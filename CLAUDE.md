@@ -1,0 +1,30 @@
+# Project context for Claude Code
+
+Lung nodule malignancy classification (benign vs malignant) on chest CT, using the LIDC-IDRI
+dataset. Portfolio project by an AI undergrad who is still learning ML: explain changes clearly
+and keep code readable.
+
+## Pipeline (run from the project root with `python -m src.<script>`)
+1. `extract_patches.py` - pylidc annotations -> labels + 32 mm, 1 mm-isotropic 3D patches (.npy)
+   (`--labels-only` works without CT files; `--max-scans N` for a subset)
+2. `splits.py` - patient-level StratifiedGroupKFold train/val/test; asserts no patient overlap
+3. `train.py` - 2.5D ResNet18 (default) or `--mode 3d` small 3D CNN; early stop on val AUC
+4. `evaluate.py --run runs/<name>` - threshold picked on VAL for >= 90% sensitivity, test metrics + bootstrap CI
+5. `gradcam.py --run runs/<name>` - heatmaps for TP/FN/FP/TN (2.5D only)
+`make_synthetic.py` + `configs/synthetic.yaml` = fake-data smoke test (~1 min on CPU).
+
+## Rules that must not be broken
+- Split by PATIENT, never by nodule (leakage).
+- Never tune thresholds, hyperparameters or model choice on the test set.
+- Labels: median radiologist rating <= 2 benign, >= 4 malignant, 3 excluded; >= 3 readers.
+- Suspiciously high scores (> 0.95 AUC on real data) = check for leakage first.
+
+## Environment notes
+- Windows machine. pylidc reads its DICOM path from `%USERPROFILE%\pylidc.conf`
+  (written automatically from `paths.lidc_dicom_dir` in configs/default.yaml).
+- pylidc 0.2.3 needs the numpy shim in `src/utils.py` (`patch_numpy_for_pylidc`).
+- pylidc 0.2.3 also imports `pkg_resources`, which setuptools >= 81 removed; call
+  `patch_pkg_resources_for_pylidc` (in `src/utils.py`) before `import pylidc`.
+- pylidc 0.2.3 uses `configparser.SafeConfigParser` (removed in Python 3.12) to read
+  pylidc.conf; `patch_configparser_for_pylidc` aliases it. Without it every scan fails.
+- Status: code tested end-to-end on synthetic data only; real DICOM extraction not yet run.

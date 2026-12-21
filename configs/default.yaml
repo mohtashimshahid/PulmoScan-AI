@@ -1,0 +1,41 @@
+# Main config for the real LIDC-IDRI pipeline.
+# Edit paths.lidc_dicom_dir to point at your downloaded LIDC-IDRI folder.
+
+paths:
+  lidc_dicom_dir: D:/LIDC-IDRI            # folder containing LIDC-IDRI-0001, LIDC-IDRI-0002, ... (downloaded from NCI Imaging Data Commons)
+  patches_dir: data/patches               # where extracted nodule patches (.npy) are saved
+  metadata_csv: data/metadata.csv         # one row per nodule (labels, diameter, patient id)
+  splits_dir: data/splits                 # train.csv / val.csv / test.csv
+  runs_dir: runs                          # training outputs (checkpoints, logs, plots)
+
+preprocess:
+  spacing_mm: 1.0        # resample every patch to 1 x 1 x 1 mm voxels
+  patch_size: 32         # 32 x 32 x 32 voxels = a 32 mm cube around each nodule
+  hu_min: -1000          # Hounsfield Unit window: air
+  hu_max: 400            # ... up to dense soft tissue / bone edge
+
+labels:
+  min_annotations: 3     # keep nodules marked by at least 3 of the 4 radiologists (common in papers)
+  benign_max: 2.0        # median malignancy <= 2  -> benign (0)
+  malignant_min: 4.0     # median malignancy >= 4  -> malignant (1); anything in between is dropped
+
+split:
+  test_size: 0.15        # fraction of PATIENTS held out for the final test
+  val_size: 0.15         # fraction of PATIENTS used for validation / early stopping
+  seed: 42
+
+train:
+  mode: "2.5d"           # "2.5d" = pretrained ResNet18 on 3 axial slices; "3d" = small 3D CNN
+  pretrained: true       # ImageNet weights for the 2.5D model
+  input_size: 128        # 2.5D slices are upsampled to this size before the ResNet
+  epochs: 30
+  batch_size: 32
+  lr: 0.0003
+  weight_decay: 0.0001
+  patience: 7            # early stopping: epochs without val AUC improvement
+  num_workers: 2
+  seed: 42
+
+eval:
+  target_sensitivity: 0.90   # threshold is picked on VALIDATION to catch >= 90% of malignant nodules
+  bootstrap_rounds: 1000     # for the 95% confidence interval on test AUC
