@@ -1,0 +1,3 @@
+# Only for maintainers: README screenshots (python -m src.ui.screenshots).
+# Uses the Edge/Chrome already installed, so no `playwright install` is needed.
+playwright>=1.40

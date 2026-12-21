@@ -1,0 +1,155 @@
+/* PulmoScan AI: clinical look. Navy header, white cards, one teal accent.
+   Classes starting with ps- are ours (set in src/ui/); the rest adjusts Gradio's defaults. */
+
+/* colour variables (--ps-*) are defined in global.css */
+
+/* page width and padding: see global.css */
+
+/* ---------- header + banner ---------- */
+#ps-top { padding: 0 !important; border: none !important; background: none !important; box-shadow: none !important; }
+.ps-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: 22px 28px; border-radius: var(--ps-radius);
+  background: radial-gradient(120% 140% at 0% 0%, #134e4a 0%, var(--ps-navy-2) 45%, var(--ps-navy) 100%);
+  box-shadow: var(--ps-shadow); color: #fff;
+}
+.ps-brand { display: flex; align-items: center; gap: 16px; }
+.ps-logo svg { width: 54px; height: 54px; display: block; filter: drop-shadow(0 4px 10px rgba(13, 148, 136, .35)); }
+.ps-header h1 { margin: 0; font-size: 28px; font-weight: 750; letter-spacing: -.02em; color: #fff; line-height: 1.15; }
+.ps-header h1 span { color: #5eead4; }
+.ps-header p { margin: 4px 0 0; color: #cbd5e1; font-size: 14.5px; }
+.ps-gh {
+  display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .22); color: #e2e8f0 !important; text-decoration: none !important;
+  font-size: 14px; font-weight: 600; transition: background .15s, border-color .15s;
+}
+.ps-gh:hover { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .4); }
+.ps-gh svg { width: 17px; height: 17px; color: #5eead4; }
+
+.ps-banner {
+  display: flex; align-items: flex-start; gap: 10px; margin-top: 12px; padding: 11px 16px;
+  border-radius: 12px; border: 1px solid #fcd34d; background: #fffbeb; color: #92400e; font-size: 14px; line-height: 1.45;
+}
+.ps-banner svg { width: 20px; height: 20px; flex: none; color: #d97706; margin-top: 1px; }
+.ps-banner b { color: #78350f; }
+
+/* ---------- tabs ---------- */
+#ps-tabs { margin-top: 18px; }
+#ps-tabs [role="tablist"] { gap: 4px; border-bottom: 1px solid var(--ps-line); flex-wrap: wrap; }
+/* let the tab bar wrap instead of forcing the page wider than a phone screen */
+#ps-tabs .tab-container, #ps-tabs [role="tablist"] { max-width: 100%; min-width: 0; flex-wrap: wrap; height: auto; }
+#ps-tabs [role="tab"] { font-weight: 600; font-size: 15px; color: var(--ps-muted); padding: 10px 16px; }
+#ps-tabs [role="tab"][aria-selected="true"] { color: var(--ps-teal); }
+
+/* ---------- cards ---------- */
+.ps-card {
+  background: #fff !important; border: 1px solid var(--ps-line) !important; border-radius: var(--ps-radius) !important;
+  box-shadow: var(--ps-shadow) !important; padding: 18px 20px !important; margin-bottom: 16px; overflow: hidden;
+}
+/* components inside a card: no frame of their own, the card is the frame */
+.ps-card .block, .ps-card .form {
+  background: transparent !important; border: none !important; box-shadow: none !important;
+}
+.ps-card { gap: 12px !important; }
+.ps-card-head, .ps-card-head * { margin: 0 !important; }
+.ps-card-head h3 { font-size: 16px !important; font-weight: 700; color: var(--ps-navy) !important; }
+.ps-card-head p { font-size: 13.5px; color: var(--ps-muted) !important; margin-top: 2px !important; }
+.ps-card-body h3 { margin-top: 0 !important; color: var(--ps-navy) !important; font-size: 17px !important; }
+.ps-card-body, .ps-card-body p, .ps-card-body li { font-size: 14.5px; line-height: 1.6; color: var(--ps-slate); }
+.ps-card-body a { color: var(--ps-teal) !important; }
+.ps-analyze { gap: 20px !important; }
+
+/* ---------- result gauge ---------- */
+.ps-result { padding: 4px 2px; }
+.ps-result-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.ps-kicker { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ps-muted); }
+.ps-prob { font-size: 56px; font-weight: 800; letter-spacing: -.03em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.ps-pill { padding: 7px 16px; border-radius: 999px; font-weight: 700; font-size: 15px; margin-bottom: 8px; }
+.ps-pill-green { background: #dcfce7; color: #166534; }
+.ps-pill-amber { background: #fef3c7; color: #92400e; }
+.ps-pill-red { background: #fee2e2; color: #991b1b; }
+.ps-green-text { color: var(--ps-green); } .ps-amber-text { color: var(--ps-amber); } .ps-red-text { color: var(--ps-red); }
+.ps-green-bg { background: linear-gradient(90deg, #4ade80, var(--ps-green)); }
+.ps-amber-bg { background: linear-gradient(90deg, #fbbf24, var(--ps-amber)); }
+.ps-red-bg { background: linear-gradient(90deg, #f87171, var(--ps-red)); }
+.ps-bar { position: relative; height: 14px; margin-top: 14px; border-radius: 999px; background: #f1f5f9; border: 1px solid var(--ps-line); }
+.ps-bar-fill { height: 100%; border-radius: 999px; transition: width .5s ease; }
+.ps-bar-thr { position: absolute; top: -5px; bottom: -5px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--ps-navy); }
+.ps-bar-scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--ps-muted); margin-top: 6px; }
+.ps-note { font-size: 13.5px; line-height: 1.55; color: var(--ps-muted); margin: 12px 0 0; }
+.ps-empty { padding: 36px 8px; text-align: center; color: var(--ps-muted); }
+
+/* ---------- nodule facts ---------- */
+.ps-facts { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 6px 0 0; }
+.ps-facts > div { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 7px; border-bottom: 1px dashed var(--ps-line); }
+.ps-facts dt { color: var(--ps-muted); font-size: 13px; }
+.ps-facts dd { margin: 0; color: var(--ps-navy); font-size: 13.5px; font-weight: 600; text-align: right; }
+
+/* ---------- images ---------- */
+.ps-views, .ps-cam-row { gap: 12px !important; }
+.ps-card img { border-radius: 10px; image-rendering: auto; }
+/* square images that shrink with their column instead of overflowing the card */
+.ps-views .block, .ps-cam-row .block { min-width: 0 !important; }
+.ps-views img, .ps-cam-row img { width: 100% !important; height: auto !important; aspect-ratio: 1 / 1; object-fit: contain; }
+#ps-gallery, #ps-gallery .grid-wrap { min-height: 0 !important; height: auto !important; max-height: none !important;
+  padding: 0 !important; overflow: visible !important; }
+/* 3 columns that may shrink below Gradio's ~100 px minimum (needed on 360 px phones) */
+#ps-gallery .grid-container { gap: 10px !important; padding: 2px !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+#ps-gallery .grid-container > * { min-width: 0 !important; }
+#ps-gallery button { border-radius: 10px !important; overflow: hidden; border: none !important;
+  transition: transform .12s, box-shadow .12s; }
+#ps-gallery button:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15, 23, 42, .18); }
+#ps-gallery button.selected { outline: 3px solid var(--ps-teal); outline-offset: 1px; }
+#ps-gallery .caption-label { font-size: 11.5px !important; font-weight: 600; padding: 2px 7px !important;
+  max-width: calc(100% - 12px); }
+
+/* upload drop zone: soft teal instead of a dark dashed frame */
+#ps-upload .upload-container, #ps-upload button {
+  border: 1.5px dashed #99f6e4 !important; border-radius: 12px !important; background: var(--ps-teal-soft) !important;
+}
+#ps-upload { margin-bottom: 4px; }
+
+/* ---------- performance ---------- */
+.ps-callout { padding: 14px 18px; border-radius: 12px; margin-bottom: 16px; font-size: 14.5px; line-height: 1.55;
+  background: #fffbeb; border: 1px solid #fcd34d; color: #78350f; }
+.ps-callout-info { background: var(--ps-teal-soft); border-color: #99f6e4; color: #134e4a; margin-top: 4px; }
+.ps-table { width: 100%; border-collapse: collapse; font-size: 14.5px; border: none !important; }
+.ps-table th, .ps-table td { padding: 12px 10px; text-align: left; vertical-align: top; background: none !important;
+  border: none !important; border-bottom: 1px solid var(--ps-line) !important; }
+.ps-table tr, .ps-table thead, .ps-table tbody { border: none !important; background: none !important; }
+.ps-table thead th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--ps-muted); font-weight: 700; }
+.ps-table tbody th { color: var(--ps-navy); font-weight: 700; }
+.ps-table small { display: block; font-size: 12px; font-weight: 500; color: var(--ps-muted); margin-top: 2px; }
+.ps-table tbody tr:last-child th, .ps-table tbody tr:last-child td { border-bottom: none; }
+
+/* ---------- pipeline diagram ---------- */
+.ps-pipeline { display: flex; align-items: stretch; gap: 10px; margin: 4px 0 18px; }
+.ps-step { flex: 1; position: relative; padding: 18px 16px 16px; border-radius: var(--ps-radius); background: #fff;
+  border: 1px solid var(--ps-line); box-shadow: var(--ps-shadow); }
+.ps-step:last-child { border-color: #5eead4; background: var(--ps-teal-soft); }
+.ps-step h4 { margin: 8px 0 6px; font-size: 15.5px; color: var(--ps-navy); }
+.ps-step p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--ps-muted); }
+.ps-step-n { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--ps-teal); color: #fff; font-size: 13px; font-weight: 700; }
+.ps-arrow { align-self: center; font-size: 22px; color: var(--ps-teal); font-weight: 700; }
+
+footer { opacity: .7; }
+
+/* ---------- laptop / tablet / mobile ---------- */
+@media (max-width: 900px) {
+  .ps-pipeline { flex-direction: column; }
+  .ps-arrow { transform: rotate(90deg); margin: -2px auto; }
+}
+@media (max-width: 640px) {
+  .ps-header { padding: 16px 18px; }
+  .ps-header h1 { font-size: 22px; }
+  .ps-header p { font-size: 13px; }
+  .ps-logo svg { width: 44px; height: 44px; }
+  .ps-gh { width: 100%; justify-content: center; }
+  .ps-prob { font-size: 44px; }
+  #ps-gallery .caption-label { font-size: 10px !important; padding: 1px 5px !important; }
+  .ps-card { padding: 14px !important; }
+  #ps-tabs [role="tab"] { padding: 8px 10px; font-size: 14px; }
+  .ps-table th, .ps-table td { padding: 10px 6px; font-size: 13px; }
+}
