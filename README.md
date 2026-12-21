@@ -4,6 +4,8 @@ Predict whether a lung nodule seen on a chest CT scan is likely **benign** or **
 using the public LIDC-IDRI dataset. The project compares a pretrained **2.5D ResNet18** with a
 **3D CNN** trained from scratch, and uses Grad-CAM to inspect what the model looks at.
 
+> **Progress:** see [docs/PROGRESS.md](docs/PROGRESS.md) for what's done, what's next, and a dated log.
+
 > **Not for clinical use.** This is an educational / portfolio project. Labels are radiologist
 > opinions, not biopsy-confirmed diagnoses.
 
@@ -115,6 +117,10 @@ python -m src.splits          --config configs/default.yaml
 Each nodule becomes a 32×32×32 cube at 1 mm resolution, with HU clipped to [-1000, 400] and
 scaled to [0, 1]. Re-run `splits.py` after extraction so the splits contain only nodules that
 have a patch.
+
+Only part of the plan downloaded so far (e.g. the first 50 patients)? Split with
+`--config configs/pilot50.yaml` instead: it writes to `data/splits_50pt/`, so the full plan in
+`data/splits/` stays untouched (`splits.py` refuses to overwrite it with a partial set).
 
 Short on disk space? Download and extract in batches. Each run **merges** into
 `data/metadata.csv` (rows for the same nodule are replaced, all others are kept), so you can

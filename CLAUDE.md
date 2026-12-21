@@ -29,3 +29,10 @@ and keep code readable.
   pylidc.conf; `patch_configparser_for_pylidc` aliases it. Without it every scan fails.
 - Status: pipeline tested end-to-end on synthetic data. Real extraction validated on the first
   50 patients (77 usable nodules), see reports/step4_validation.md; no model trained on real data yet.
+
+## Progress report (keep it up to date)
+- `docs/PROGRESS.md` tracks the project. After finishing any step or sub-step, update it:
+  tick the checklist item, change the step status and the overall percent, set "Last updated",
+  add a dated line at the top of the Log (what was done + anything learned or broken), and
+  put any new test metrics in the Results table.
+- Keep entries short and in plain language. Use real dates (YYYY-MM-DD).
