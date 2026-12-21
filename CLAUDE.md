@@ -27,4 +27,5 @@ and keep code readable.
   `patch_pkg_resources_for_pylidc` (in `src/utils.py`) before `import pylidc`.
 - pylidc 0.2.3 uses `configparser.SafeConfigParser` (removed in Python 3.12) to read
   pylidc.conf; `patch_configparser_for_pylidc` aliases it. Without it every scan fails.
-- Status: code tested end-to-end on synthetic data only; real DICOM extraction not yet run.
+- Status: pipeline tested end-to-end on synthetic data. Real extraction validated on the first
+  50 patients (77 usable nodules), see reports/step4_validation.md; no model trained on real data yet.

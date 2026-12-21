@@ -150,7 +150,7 @@ def main():
             ax.set_title(name, fontsize=7)
     fig.suptitle("Random usable patches (32 mm). Green = radiologist outline (>=50% of readers),\n"
                  "red = patch centre", fontsize=8)
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0, 1, 0.975))  # leave room for the two-line title
     fig.savefig(out_dir / "patch_check.png", dpi=140)
     print(f"\nsaved {out_dir / 'patch_check.png'} and {out_dir / 'patch_stats.csv'}")
 
