@@ -1,5 +1,10 @@
 # Lung Nodule Malignancy Classification on CT (LIDC-IDRI)
 
+![PulmoScan AI: held-out test nodules (top) and the model's Grad-CAM (bottom)](assets/hero.png)
+
+<sub>Held-out test nodules from LIDC-IDRI (CC BY 3.0) and where the model looked. Each column shows
+the radiologists' label and the model's probability. Pilot model trained on 50 patients.</sub>
+
 Predict whether a lung nodule seen on a chest CT scan is likely **benign** or **malignant**,
 using the public LIDC-IDRI dataset. The project compares a pretrained **2.5D ResNet18** with a
 **3D CNN** trained from scratch, and uses Grad-CAM to inspect what the model looks at.
@@ -57,7 +62,14 @@ lung-nodule-classification/
 │   ├── evaluate.py         # step 4: test metrics, ROC, confusion matrix
 │   ├── gradcam.py          # step 5: heatmaps for error analysis
 │   ├── make_synthetic.py   # fake nodules for testing the code
-│   └── utils.py
+│   ├── baseline_diameter.py# "bigger = more suspicious" baseline the CNN must beat
+│   ├── check_patches.py    # sanity checks + figure for extracted patches
+│   ├── utils.py
+│   └── ui/                 # the demo: layout.py (tabs), components.py (visual pieces),
+│                           #   predictor.py (model + Grad-CAM), hero.py, screenshots.py
+├── app.py                  # starts the PulmoScan AI demo (Gradio)
+├── assets/                 # logo.svg, style.css, global.css, hero.png
+├── docs/                   # PROGRESS.md and README screenshots
 ├── data/                   # created by the scripts (git-ignored)
 └── runs/                   # one folder per experiment (git-ignored)
 ```
@@ -141,6 +153,27 @@ Run each model with 3 seeds (`--seed 1`, `--seed 2`, `--seed 3`) and report mean
 
 Patches are small, so training is fast on a free **Kaggle or Colab GPU**. The slow part is
 patch extraction, which only needs a CPU and is run once.
+
+### 6. Run the demo (PulmoScan AI)
+
+```bash
+python -m src.baseline_diameter --config configs/pilot50.yaml   # metrics for the comparison table
+python app.py                                                    # -> http://127.0.0.1:7860
+```
+
+A local Gradio app with four tabs: **Analyze** (pick a held-out test nodule or upload a
+32×32×32 `.npy` patch; see the probability, three views and a Grad-CAM overlay with an opacity
+slider), **Model performance** (ROC, confusion matrix, comparison with the diameter-only
+baseline), **How it works** and **About**. Use `python app.py --run runs/<name>` for another run.
+
+| Analyze | Model performance |
+|---|---|
+| ![Analyze tab](docs/screenshots/analyze.png) | ![Model performance tab](docs/screenshots/performance.png) |
+| **How it works** | **Mobile** |
+| ![How it works tab](docs/screenshots/how-it-works.png) | ![Phone layout](docs/screenshots/mobile.png) |
+
+To refresh the pictures after training a new model: `python -m src.ui.hero` (hero image), and with
+the app running, `pip install -r requirements-dev.txt` then `python -m src.ui.screenshots`.
 
 ## Design decisions
 

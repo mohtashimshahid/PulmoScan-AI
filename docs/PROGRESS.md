@@ -2,10 +2,10 @@
 
 This file tracks how far the project has come. Update it after every finished step.
 
-**Overall: about 60% done** (steps 1-4 of 6 done, step 6 started; next: step 5, download the remaining 372 patients)
+**Overall: about 65% done** (steps 1-4 of 6 done, step 6 half done; next: step 5, download the remaining 372 patients)
 
 ```
-[############--------]  60%
+[#############-------]  65%
 ```
 
 Last updated: 2026-12-21
@@ -21,7 +21,7 @@ Last updated: 2026-12-21
 | 3 | Download the first 50 patients from IDC to `D:\LIDC-IDRI` (4.5 GB, 9,082 DICOMs) and verify | ✅ Done | 2026-12-21 |
 | 4 | First real run on the 50 patients | ✅ Done | 2026-12-21 |
 | 5 | Download all 422 patients and train the full models | ⬜ Not started | |
-| 6 | Portfolio polish (README results, Grad-CAM figures, demo, write-up) | 🟡 In progress (1 of 4) | |
+| 6 | Portfolio polish (README results, Grad-CAM figures, demo, write-up) | 🟡 In progress (2 of 4) | |
 
 ### Step 4 checklist
 
@@ -40,8 +40,8 @@ Last updated: 2026-12-21
 
 ### Step 6 checklist
 
-- [ ] Results and Grad-CAM pictures in the README
-- [ ] Demo polished (and optionally hosted). A working local demo exists (`app.py`); polish waits for the full model
+- [ ] Results and Grad-CAM pictures in the README (hero image + app screenshots added; results table waits for the full model)
+- [x] Demo polished: "PulmoScan AI" redesign (4 tabs, works on phone widths). Not hosted online yet (optional)
 - [ ] Short write-up of what worked, what didn't, and limitations
 - [x] Code pushed to [github.com/mohtashimshahid/PulmoScan-AI](https://github.com/mohtashimshahid/PulmoScan-AI) (public; code, configs and docs only: no data, patches, reports or weights)
 
@@ -65,6 +65,7 @@ _Fill in as models are trained. "50-patient" numbers are only a sanity check: th
 
 Newest first. One line per thing done, plus anything learned or broken.
 
+- **2026-12-21** Redesigned the demo as "PulmoScan AI": navy header, own SVG logo, permanent "not for clinical use" banner, 4 tabs (Analyze with sample gallery/upload, probability gauge, 3 views, Grad-CAM opacity slider; Model performance vs diameter baseline; How it works; About). UI moved to `src/ui/`, `app.py` is now 25 lines. Checked every tab in a real browser and at 360/390/768/1280 px widths. Learned: Gradio re-scopes custom CSS, so page-level rules live in `assets/global.css`; bad uploads now show a warning instead of red error badges. Added `assets/hero.png` and `docs/screenshots/` to the README.
 - **2026-12-21** Pushed to GitHub (public): app + diameter baseline + protected download plan, then docs and this progress report (commits `7b6dbb0`, `f64ff7d`). Checked first that no data, patches, reports, weights, keys or large files were included.
 - **2026-12-21** Restored the 422-patient plan in `data/splits/` (re-running `splits.py` on the 50 patients had replaced `patients_needed.txt`). The 50-patient splits now live in `data/splits_50pt/` via `configs/pilot50.yaml`. `splits.py` now only writes `patients_needed.txt` before any patches exist, and refuses to overwrite the plan with a partial set. Pointed `runs/r18_50pt` at the new folder; its metrics are unchanged.
 - **2026-12-21** Added `app.py` (Gradio 6.34): pick a test nodule or upload a .npy patch, shows 3 views, probability, val-threshold decision and Grad-CAM, with a 'Not for clinical use' banner. Its predictions match `evaluate.py` exactly. Added gradio to requirements.txt.
