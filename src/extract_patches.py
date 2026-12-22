@@ -100,6 +100,39 @@ def normalize_hu(patch, hu_min, hu_max):
     return np.clip((patch - hu_min) / (hu_max - hu_min), 0.0, 1.0)
 
 
+def extract_nodules(scan, nodules, volume, pre, lab, patches_dir):
+    """Label every nodule of one scan and (if volume is given) save its patch as .npy.
+
+    Returns one metadata row (dict) per nodule. volume=None means labels only.
+    """
+    spacing = np.array([scan.pixel_spacing, scan.pixel_spacing, scan.slice_spacing], float)
+    rows = []
+    for n_idx, anns in enumerate(nodules):
+        scores = [int(a.malignancy) for a in anns]
+        median = float(np.median(scores))
+        nodule_id = f"{scan.patient_id}_scan{scan.id}_n{n_idx}"
+        rows.append(
+            dict(
+                nodule_id=nodule_id,
+                patient_id=scan.patient_id,
+                scan_id=scan.id,
+                n_annotations=len(anns),
+                malignancy_scores=";".join(map(str, scores)),
+                malignancy_median=median,
+                diameter_mm=round(float(np.mean([a.diameter for a in anns])), 2),
+                label=label_from_median(median, lab["benign_max"], lab["malignant_min"]),
+            )
+        )
+        if volume is not None:
+            centre = np.mean([a.centroid for a in anns], axis=0)
+            patch = sample_patch(
+                volume, centre, spacing, pre["patch_size"], pre["spacing_mm"], pre["hu_min"]
+            )
+            patch = normalize_hu(patch, pre["hu_min"], pre["hu_max"])
+            np.save(patches_dir / f"{nodule_id}.npy", patch.astype(np.float16))
+    return rows
+
+
 def merge_metadata(csv_path, new, overwrite=False):
     """Combine this run's rows with the existing metadata.csv.
 
@@ -164,31 +197,7 @@ def main():
             volume = None
             if not args.labels_only:
                 volume = load_volume_checked(scan)  # HU, axes (row, col, slice)
-                spacing = np.array([scan.pixel_spacing, scan.pixel_spacing, scan.slice_spacing], float)
-
-            for n_idx, anns in enumerate(nodules):
-                scores = [int(a.malignancy) for a in anns]
-                median = float(np.median(scores))
-                nodule_id = f"{scan.patient_id}_scan{scan.id}_n{n_idx}"
-                rows.append(
-                    dict(
-                        nodule_id=nodule_id,
-                        patient_id=scan.patient_id,
-                        scan_id=scan.id,
-                        n_annotations=len(anns),
-                        malignancy_scores=";".join(map(str, scores)),
-                        malignancy_median=median,
-                        diameter_mm=round(float(np.mean([a.diameter for a in anns])), 2),
-                        label=label_from_median(median, lab["benign_max"], lab["malignant_min"]),
-                    )
-                )
-                if volume is not None:
-                    centre = np.mean([a.centroid for a in anns], axis=0)
-                    patch = sample_patch(
-                        volume, centre, spacing, pre["patch_size"], pre["spacing_mm"], pre["hu_min"]
-                    )
-                    patch = normalize_hu(patch, pre["hu_min"], pre["hu_max"])
-                    np.save(patches_dir / f"{nodule_id}.npy", patch.astype(np.float16))
+            rows += extract_nodules(scan, nodules, volume, pre, lab, patches_dir)
         except Exception as e:  # one broken scan should not stop the whole run
             failed.append(scan.patient_id)
             print(f"[skip] {scan.patient_id}: {type(e).__name__}: {e}")

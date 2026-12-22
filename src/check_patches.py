@@ -47,6 +47,44 @@ def outside_fraction(shape, center, spacing, p, target):
     return 1.0 - inside3.mean()
 
 
+def check_scan(scan, vol, group, pdir, pre):
+    """Check all saved patches of one scan (group = its metadata rows) against the CT volume.
+
+    Returns (list of stat dicts, {nodule_id: (patch, outline mask)}).
+    """
+    p, tgt = pre["patch_size"], pre["spacing_mm"]
+    rows, views = [], {}
+    spacing = np.array([scan.pixel_spacing, scan.pixel_spacing, scan.slice_spacing], float)
+    clusters = scan.cluster_annotations(verbose=False)  # same order as in extract_patches
+    for _, r in group.iterrows():
+        anns = clusters[int(r.nodule_id.rsplit("_n", 1)[1])]
+        centre = np.mean([a.centroid for a in anns], axis=0)
+        raw = sample_patch(vol, centre, spacing, p, tgt, pre["hu_min"])
+        saved = np.load(pdir / f"{r.nodule_id}.npy").astype(np.float32)
+        mask = sample_patch(consensus_mask(anns, vol.shape), centre, spacing, p, tgt, 0.0)
+        reader_vols = [a.volume for a in anns]
+        com = (np.array(np.nonzero(mask >= 0.5)).mean(axis=1) - (p - 1) / 2) * tgt \
+            if (mask >= 0.5).any() else np.full(3, np.nan)
+        rows.append(dict(
+            nodule_id=r.nodule_id, patient_id=r.patient_id, label=r.label,
+            n_annotations=r.n_annotations, diameter_mm=r.diameter_mm,
+            scan_hu_min=vol.min(), scan_hu_max=vol.max(),
+            pixel_spacing=scan.pixel_spacing, slice_spacing=scan.slice_spacing,
+            raw_hu_min=raw.min(), raw_hu_max=raw.max(),
+            norm_min=saved.min(), norm_max=saved.max(), shape=str(saved.shape),
+            n_nan=int(np.isnan(saved).sum()), std=float(saved.std()),
+            max_abs_diff_vs_recomputed=float(np.abs(saved - normalize_hu(raw, pre["hu_min"], pre["hu_max"])).max()),
+            outside_scan_frac=outside_fraction(vol.shape, centre, spacing, p, tgt),
+            mask_vox_1mm=int((mask >= 0.5).sum()), reader_volume_mm3=float(np.mean(reader_vols)),
+            mask_touches_border=bool((mask >= 0.5)[[0, -1]].any() or (mask >= 0.5)[:, [0, -1]].any()
+                                     or (mask >= 0.5)[:, :, [0, -1]].any()),
+            com_offset_mm=float(np.linalg.norm(com)),
+            malignancy_scores=r.malignancy_scores, malignancy_median=r.malignancy_median,
+        ))
+        views[r.nodule_id] = (saved, mask)
+    return rows, views
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="configs/default.yaml")
@@ -55,7 +93,7 @@ def main():
     args = ap.parse_args()
     cfg = load_config(args.config)
     paths, pre, lab = cfg["paths"], cfg["preprocess"], cfg["labels"]
-    p, tgt = pre["patch_size"], pre["spacing_mm"]
+    p = pre["patch_size"]
 
     patch_numpy_for_pylidc()
     patch_pkg_resources_for_pylidc()
@@ -72,34 +110,9 @@ def main():
     for scan_id, group in meta.groupby("scan_id"):
         scan = pl.query(pl.Scan).filter(pl.Scan.id == int(scan_id)).first()
         vol = load_volume_checked(scan)
-        spacing = np.array([scan.pixel_spacing, scan.pixel_spacing, scan.slice_spacing], float)
-        clusters = scan.cluster_annotations(verbose=False)  # same order as in extract_patches
-        for _, r in group.iterrows():
-            anns = clusters[int(r.nodule_id.rsplit("_n", 1)[1])]
-            centre = np.mean([a.centroid for a in anns], axis=0)
-            raw = sample_patch(vol, centre, spacing, p, tgt, pre["hu_min"])
-            saved = np.load(pdir / f"{r.nodule_id}.npy").astype(np.float32)
-            mask = sample_patch(consensus_mask(anns, vol.shape), centre, spacing, p, tgt, 0.0)
-            reader_vols = [a.volume for a in anns]
-            com = (np.array(np.nonzero(mask >= 0.5)).mean(axis=1) - (p - 1) / 2) * tgt \
-                if (mask >= 0.5).any() else np.full(3, np.nan)
-            rows.append(dict(
-                nodule_id=r.nodule_id, patient_id=r.patient_id, label=r.label,
-                n_annotations=r.n_annotations, diameter_mm=r.diameter_mm,
-                scan_hu_min=vol.min(), scan_hu_max=vol.max(),
-                pixel_spacing=scan.pixel_spacing, slice_spacing=scan.slice_spacing,
-                raw_hu_min=raw.min(), raw_hu_max=raw.max(),
-                norm_min=saved.min(), norm_max=saved.max(), shape=str(saved.shape),
-                n_nan=int(np.isnan(saved).sum()), std=float(saved.std()),
-                max_abs_diff_vs_recomputed=float(np.abs(saved - normalize_hu(raw, pre["hu_min"], pre["hu_max"])).max()),
-                outside_scan_frac=outside_fraction(vol.shape, centre, spacing, p, tgt),
-                mask_vox_1mm=int((mask >= 0.5).sum()), reader_volume_mm3=float(np.mean(reader_vols)),
-                mask_touches_border=bool((mask >= 0.5)[[0, -1]].any() or (mask >= 0.5)[:, [0, -1]].any()
-                                         or (mask >= 0.5)[:, :, [0, -1]].any()),
-                com_offset_mm=float(np.linalg.norm(com)),
-                malignancy_scores=r.malignancy_scores, malignancy_median=r.malignancy_median,
-            ))
-            views[r.nodule_id] = (saved, mask)
+        scan_rows, scan_views = check_scan(scan, vol, group, pdir, pre)
+        rows += scan_rows
+        views.update(scan_views)
         print(f"  checked scan {scan.patient_id} ({len(group)} nodules)")
 
     st = pd.DataFrame(rows)

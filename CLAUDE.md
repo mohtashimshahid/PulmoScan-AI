@@ -7,6 +7,8 @@ and keep code readable.
 ## Pipeline (run from the project root with `python -m src.<script>`)
 1. `extract_patches.py` - pylidc annotations -> labels + 32 mm, 1 mm-isotropic 3D patches (.npy)
    (`--labels-only` works without CT files; `--max-scans N` for a subset)
+   `extract_in_chunks.py` does download + extract + check + delete CT, 10 patients at a time, for
+   everyone in patients_needed.txt (resumable; `--status`). Its stats: reports/patch_stats_chunks.csv
 2. `splits.py` - patient-level StratifiedGroupKFold train/val/test; asserts no patient overlap
 3. `train.py` - 2.5D ResNet18 (default) or `--mode 3d` small 3D CNN; early stop on val AUC
 4. `evaluate.py --run runs/<name>` - threshold picked on VAL for >= 90% sensitivity, test metrics + bootstrap CI
