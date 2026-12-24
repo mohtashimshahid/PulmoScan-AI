@@ -96,7 +96,14 @@ def on_battery():
 
 
 def folder_bytes(folder):
-    return sum(f.stat().st_size for f in folder.rglob("*") if f.is_file())
+    """Total size of the files in a folder, while a download may still be changing them."""
+    total = 0
+    for f in folder.rglob("*"):
+        try:
+            total += f.stat().st_size
+        except OSError:
+            pass  # e.g. s5cmd just renamed its temporary file to the final name
+    return total
 
 
 def series_folder(work_dir, s):
